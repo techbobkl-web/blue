@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envision — Connecting Rural Kids to the World</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A2A6B;--bg-dark:#06205A;--bg-2:#0E327E;--card:#143A8C;
+  --border:rgba(255,255,255,.16);--border-d:rgba(255,255,255,.06);--border-soft:rgba(255,255,255,.12);
+  --accent:#6FA8FF;--accent2:#4D8FFF;--accent-a:rgba(111,168,255,.12);
+  --text:#EAF1FF;--muted:#A9BEE0;--white:#6FA8FF;--white-m:rgba(255,255,255,.6);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'Manrope',sans-serif;
+  --r:16px;--ease:cubic-bezier(.16,1,.3,1);
+  --btn-text:#06205A;
+  --shadow-sm:0 1px 2px rgba(0,10,40,.35);
+  --shadow-md:0 8px 30px rgba(0,10,40,.4);
+  --shadow-lg:0 24px 64px rgba(0,10,40,.5);
+  --skeleton:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.65;-webkit-font-smoothing:antialiased}
+
+/* ════ TOP PROGRESS / LOAD BAR ════ */
+#loadbar{position:fixed;top:0;left:0;height:3px;width:0;z-index:1100;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px rgba(111,168,255,.6);transition:width .4s var(--ease),opacity .5s ease .3s}
+
+/* ════ SKELETON SYSTEM ════ */
+.skel{position:relative;overflow:hidden;background:rgba(255,255,255,.045);border-radius:8px}
+.skel::after{content:'';position:absolute;inset:0;background:var(--skeleton);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* visibility toggling: while loading, real content hidden, skeleton shown */
+body.loading .when-ready{visibility:hidden}
+body:not(.loading) .skeleton-layer{display:none!important}
+.skeleton-layer{position:absolute;inset:0;z-index:5}
+
+/* REVEAL 3D */
+.reveal{opacity:0;transform:translateY(60px) rotateX(12deg) scale(.97);transform-origin:center bottom;transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.22s}.d3{transition-delay:.34s}
+.d4{transition-delay:.46s}.d5{transition-delay:.58s}.d6{transition-delay:.70s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;height:74px;padding:0 52px;display:flex;align-items:center;justify-content:space-between;transition:height .5s var(--ease),background .5s,border .5s,box-shadow .5s}
+nav.scrolled{height:62px;background:rgba(10,42,107,.85);backdrop-filter:blur(28px) saturate(140%);-webkit-backdrop-filter:blur(28px) saturate(140%);border-bottom:1px solid var(--border-soft);box-shadow:0 4px 40px rgba(0,0,0,.4)}
+.nav-logo{font-family:var(--serif);font-size:1.6rem;font-weight:600;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:26px;height:26px}
+.nav-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:42px;list-style:none}
+.nav-links a{font-size:.8rem;font-weight:600;color:var(--text);text-decoration:none;letter-spacing:.04em;position:relative;padding-bottom:3px;opacity:.82;transition:opacity .25s}
+.nav-links a:hover{opacity:1}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1.5px;background:var(--accent);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:18px}
+.nav-ghost{font-size:.8rem;font-weight:600;color:var(--text);text-decoration:none;opacity:.8;transition:opacity .25s}
+.nav-ghost:hover{opacity:1}
+.nav-btn{background:var(--accent);color:var(--btn-text);border:none;padding:11px 24px;border-radius:10px;font-family:var(--sans);font-size:.8rem;font-weight:700;cursor:pointer;letter-spacing:.02em;box-shadow:0 4px 18px rgba(111,168,255,.3);transition:.3s var(--ease)}
+.nav-btn:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 26px rgba(111,168,255,.42)}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px}
+.ham span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--bg);z-index:998;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-family:var(--serif);font-size:2.1rem;font-weight:600;color:var(--text);text-decoration:none}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#13408F 0%,var(--bg) 55%);perspective:1400px}
+#globe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1;opacity:0;animation:gFade 2.4s var(--ease) .4s forwards;will-change:transform}
+@keyframes gFade{to{opacity:1}}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:760px;padding:0 28px;padding-top:72px;will-change:transform;transform-style:preserve-3d}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-bottom:28px;padding:7px 16px;border:1px solid var(--border);border-radius:50px;background:rgba(111,168,255,.06);opacity:0;animation:fUp 1s var(--ease) .3s forwards}
+.eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(111,168,255,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,168,255,.5)}70%{box-shadow:0 0 0 8px rgba(111,168,255,0)}100%{box-shadow:0 0 0 0 rgba(111,168,255,0)}}
+.hero h1{font-family:var(--serif);font-size:clamp(3.6rem,8.5vw,7rem);font-weight:600;line-height:1.02;letter-spacing:-.025em;margin-bottom:30px;opacity:0;animation:fUp 1.1s var(--ease) .5s forwards}
+.hero h1 em{color:var(--accent);font-style:italic}
+.hero p{font-size:1.08rem;color:var(--muted);line-height:1.85;max-width:540px;margin:0 auto 40px;font-weight:300;opacity:0;animation:fUp 1.1s var(--ease) .75s forwards}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:46px;opacity:0;animation:fUp 1.1s var(--ease) .9s forwards}
+.hero-meta{display:flex;align-items:center;justify-content:center;gap:24px;opacity:0;animation:fUp 1.1s var(--ease) 1.05s forwards}
+.hero-meta span{font-size:.72rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.5}
+@keyframes fUp{from{opacity:0;transform:translateY(34px) scale(.98)}to{opacity:1;transform:none}}
+.scroll-cue{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fUp .8s var(--ease) 1.5s forwards}
+.scroll-cue span{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.scroll-line{width:1px;height:38px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sp 2s ease infinite}
+@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* TRUST STRIP */
+.trust{background:var(--bg-dark);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);padding:36px 52px}
+.trust-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.trust-label{font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.trust-logos{display:flex;align-items:center;gap:44px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.trust-logo{display:flex;align-items:center;gap:9px;color:var(--white-m);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;opacity:.7;transition:opacity .3s}
+.trust-logo:hover{opacity:1}
+.trust-logo svg{width:22px;height:22px;color:var(--accent)}
+
+/* SECTIONS */
+section{padding:120px 52px}
+.inner{max-width:1200px;margin:0 auto}
+.sec-label{display:inline-flex;align-items:center;gap:8px;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-bottom:22px}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--accent);opacity:.6}
+.sec-h{font-family:var(--serif);font-size:clamp(2.8rem,5.5vw,4.4rem);font-weight:600;line-height:1.08;letter-spacing:-.022em;margin-bottom:22px}
+.sec-p{font-size:1.02rem;color:var(--muted);line-height:1.9;font-weight:300;max-width:540px}
+
+/* ABOUT */
+.about{background:var(--bg-dark)}
+.about .sec-h{color:#FFFFFF}
+.about .sec-p{color:var(--white-m);max-width:460px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:88px;align-items:center}
+.about-stats{display:flex;gap:48px;margin-top:52px;padding-top:44px;border-top:1px solid var(--border-soft)}
+.stat-num{font-family:var(--serif);font-size:3rem;font-weight:600;color:var(--accent);line-height:1;margin-bottom:6px}
+.stat-lbl{font-size:.72rem;color:var(--white-m);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+
+/* PHOTO */
+.photo-wrap{border-radius:20px;overflow:hidden;height:500px;position:relative;box-shadow:var(--shadow-lg);transform:perspective(1400px) rotateY(-7deg) rotateX(3deg);transition:box-shadow .9s var(--ease);transform-style:preserve-3d;will-change:transform;border:1px solid var(--border-soft)}
+.photo-wrap canvas{width:100%;height:100%;display:block}
+.photo-badge{position:absolute;left:18px;bottom:16px;z-index:6;display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(5,27,40,.7);backdrop-filter:blur(10px);border:1px solid var(--border-soft);border-radius:50px;font-size:.7rem;font-weight:600;color:var(--text);letter-spacing:.02em}
+.photo-badge .pulse{width:6px;height:6px;border-radius:50%;background:#4ade80}
+
+/* CARDS */
+.ecosystem{background:var(--bg);text-align:center}
+.ecosystem .sec-label{justify-content:center}
+.ecosystem .sec-h{margin-bottom:12px}
+.eco-sub{font-size:1rem;color:var(--muted);margin-bottom:64px;font-weight:300;line-height:1.8}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;perspective:1200px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg-2));border:1px solid var(--border-soft);border-radius:var(--r);padding:34px 30px;text-align:left;transition:box-shadow .5s var(--ease),border-color .5s,transform .5s var(--ease);transform-style:preserve-3d;will-change:transform;position:relative;min-height:230px}
+.card-num{position:absolute;top:24px;right:26px;font-size:.7rem;font-weight:700;color:var(--muted);opacity:.4;letter-spacing:.05em}
+.card-icon{width:40px;height:40px;color:var(--accent);margin-bottom:20px;transform:translateZ(34px)}
+.card-title{font-family:var(--serif);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:10px;transform:translateZ(24px)}
+.card-desc{font-size:.86rem;color:var(--muted);line-height:1.75;transform:translateZ(14px)}
+
+/* HOW */
+.how{background:var(--bg-dark);position:relative;overflow:hidden;text-align:center}
+.how::before{content:'';position:absolute;width:900px;height:900px;background:radial-gradient(circle,rgba(111,168,255,.08) 0%,transparent 70%);top:-300px;right:-200px;pointer-events:none}
+.how::after{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(111,168,255,.05) 0%,transparent 70%);bottom:-200px;left:-100px;pointer-events:none}
+.how .sec-label{justify-content:center}
+.how .sec-h{color:#FFFFFF;margin-bottom:64px;max-width:640px;margin-left:auto;margin-right:auto}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;position:relative;z-index:1;perspective:1200px}
+.feat{padding:42px 26px;border:1px solid var(--border-soft);border-radius:var(--r);background:rgba(255,255,255,.03);backdrop-filter:blur(8px);transition:box-shadow .5s var(--ease),background .5s,border-color .5s,transform .5s var(--ease);transform-style:preserve-3d;will-change:transform;min-height:240px}
+.feat-step{font-size:.7rem;font-weight:700;color:var(--accent);letter-spacing:.1em;margin-bottom:18px;opacity:.7}
+.feat-icon{width:44px;height:44px;color:var(--accent);margin:0 auto 22px;display:block;transform:translateZ(30px)}
+.feat-t{font-family:var(--serif);font-size:1.35rem;font-weight:600;color:#FFFFFF;margin-bottom:12px;transform:translateZ(18px)}
+.feat-d{font-size:.84rem;color:var(--white-m);line-height:1.78;font-weight:300;transform:translateZ(10px)}
+
+/* CURRICULUM */
+.curriculum{background:var(--bg);text-align:center}
+.curriculum .sec-label{justify-content:center}
+.curriculum .sec-h{margin-bottom:12px}
+.curr-sub{font-size:1rem;color:var(--muted);margin-bottom:64px;font-weight:300;line-height:1.8;max-width:580px;margin-left:auto;margin-right:auto}
+.curr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;perspective:1200px}
+.curr-card{background:linear-gradient(180deg,var(--card),var(--bg-2));border:1px solid var(--border-soft);border-radius:var(--r);padding:46px 34px;text-align:left;position:relative;overflow:hidden;transition:box-shadow .5s var(--ease),transform .5s var(--ease);transform-style:preserve-3d;will-change:transform;min-height:300px}
+.curr-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.curr-card:hover::before{transform:scaleX(1)}
+.curr-num{font-family:var(--serif);font-size:3.6rem;font-weight:300;color:var(--accent);opacity:.16;line-height:1;margin-bottom:16px;transform:translateZ(20px)}
+.curr-icon{width:38px;height:38px;color:var(--accent);margin-bottom:16px;transform:translateZ(26px)}
+.curr-t{font-family:var(--serif);font-size:1.45rem;font-weight:600;color:var(--text);margin-bottom:10px;transform:translateZ(16px)}
+.curr-d{font-size:.86rem;color:var(--muted);line-height:1.78;transform:translateZ(8px)}
+.curr-tag{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+
+/* INVOLVE */
+.involve{background:var(--bg-2)}
+.involve .sec-label{justify-content:center}
+.involve .sec-h{text-align:center;margin-bottom:12px}
+.involve-sub{text-align:center;font-size:1rem;color:var(--muted);margin-bottom:64px;font-weight:300}
+.inv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;perspective:1200px}
+.inv-card{background:linear-gradient(180deg,var(--card),var(--bg));border:1px solid var(--border-soft);border-radius:var(--r);padding:48px 36px;transition:box-shadow .5s var(--ease),transform .5s var(--ease);transform-style:preserve-3d;will-change:transform}
+.inv-ico{width:50px;height:50px;border-radius:13px;background:var(--accent-a);display:flex;align-items:center;justify-content:center;color:var(--accent);margin-bottom:24px;transform:translateZ(32px)}
+.inv-t{font-family:var(--serif);font-size:1.8rem;font-weight:600;color:var(--text);margin-bottom:12px;transform:translateZ(20px)}
+.inv-d{font-size:.86rem;color:var(--muted);line-height:1.8;margin-bottom:30px;transform:translateZ(12px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;font-family:var(--sans);font-size:.8rem;font-weight:700;cursor:pointer;letter-spacing:.02em;text-decoration:none;transition:.3s var(--ease);border:none}
+.btn-p{background:var(--accent);color:var(--btn-text);box-shadow:0 4px 16px rgba(111,168,255,.28)}
+.btn-p:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(111,168,255,.4)}
+.btn-o{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-o:hover{background:var(--accent);color:var(--btn-text);transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border-soft)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+
+/* FOOTER */
+footer{background:var(--bg-dark);padding:96px 52px 44px;color:var(--text)}
+.footer-top{display:grid;grid-template-columns:1.6fr 1fr 1.4fr;gap:88px;margin-bottom:72px;padding-bottom:56px;border-bottom:1px solid var(--border-soft)}
+.f-logo{font-family:var(--serif);font-size:1.8rem;font-weight:600;color:var(--accent);margin-bottom:18px}
+.f-mission{font-size:.86rem;color:var(--white-m);line-height:1.85;font-weight:300;margin-bottom:28px}
+.socials{display:flex;gap:11px}
+.soc{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;color:var(--white-m);transition:.3s var(--ease);cursor:pointer;text-decoration:none}
+.soc:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+.f-col-title{font-size:.7rem;font-weight:700;color:#FFFFFF;letter-spacing:.14em;text-transform:uppercase;margin-bottom:24px}
+.f-links{list-style:none;display:flex;flex-direction:column;gap:13px}
+.f-links a{color:var(--white-m);text-decoration:none;font-size:.86rem;font-weight:300;transition:color .2s}
+.f-links a:hover{color:var(--accent)}
+.nl-form{display:flex;flex-direction:column;gap:11px}
+.nl-input{background:rgba(255,255,255,.05);border:1px solid var(--border-soft);border-radius:10px;padding:13px 18px;color:#FFFFFF;font-family:var(--sans);font-size:.86rem;outline:none;transition:border-color .3s}
+.nl-input::placeholder{color:rgba(255,255,255,.3)}
+.nl-input:focus{border-color:var(--accent)}
+.nl-btn{background:var(--accent);color:var(--btn-text);border:none;padding:13px 18px;border-radius:10px;font-family:var(--sans);font-size:.8rem;font-weight:700;cursor:pointer;transition:.3s}
+.nl-btn:hover{background:var(--accent2)}
+.footer-bot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.copy{font-size:.76rem;color:rgba(255,255,255,.3)}
+.f-meta{display:flex;gap:24px}
+.f-meta a{font-size:.76rem;color:rgba(255,255,255,.3);text-decoration:none;transition:color .2s}
+.f-meta a:hover{color:var(--accent)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border-soft),transparent);margin:0 52px}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav{padding:0 24px}
+  .nav-links,.nav-right{display:none}
+  .ham{display:flex}
+  section{padding:80px 24px}
+  .trust{padding:28px 24px}
+  .trust-inner{justify-content:center}
+  .trust-logos{justify-content:center;gap:28px}
+  .about-grid{grid-template-columns:1fr;gap:48px}
+  .photo-wrap{height:340px;transform:none}
+  .cards-grid,.feat-grid{grid-template-columns:repeat(2,1fr)}
+  .curr-grid,.inv-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr;gap:48px}
+  .footer-bot{flex-direction:column;text-align:center}
+  .divider{margin:0 24px}
+}
+@media(max-width:600px){
+  .cards-grid,.feat-grid{grid-template-columns:1fr}
+  .hero h1{font-size:3.2rem}
+  .about-stats{gap:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="loading">
+
+<div id="loadbar"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    Envision
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Mission</a></li>
+    <li><a href="#ecosystem">Impact</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#involve">Get Involved</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#involve" class="nav-ghost">Partner with us</a>
+    <button class="nav-btn">Donate Now</button>
+  </div>
+  <button class="ham" id="ham"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">Our Mission</a>
+  <a href="#ecosystem" onclick="closeMobile()">Impact</a>
+  <a href="#how" onclick="closeMobile()">How It Works</a>
+  <a href="#involve" onclick="closeMobile()">Get Involved</a>
+  <button class="nav-btn" style="margin-top:8px">Donate Now</button>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="globe"></canvas>
+  <div class="hero-content" id="heroContent">
+    <span class="eyebrow"><span class="pulse"></span>Bridging the Digital Divide</span>
+    <h1>Connecting Rural Kids<br><em>to the World</em></h1>
+    <p>We don't just close gaps—we open futures. Bringing technology, AI literacy, internet access, and computer education to underserved communities across the world.</p>
+    <div class="hero-cta">
+      <button class="btn btn-p">Make a Contribution
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <button class="btn btn-ghost">See Our Impact</button>
+    </div>
+    <div class="hero-meta">
+      <span>Access</span><div class="dot"></div>
+      <span>Infrastructure</span><div class="dot"></div>
+      <span>Mentorship</span>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust">
+  <div class="trust-inner">
+    <span class="trust-label">Backed by partners who believe in access</span>
+    <div class="trust-logos">
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6v6H9z"/></svg>NorthBridge</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Meridian</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/></svg>Civica</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M12 3v18" /><circle cx="12" cy="12" r="4"/></svg>OpenReach</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="inner">
+    <div class="about-grid">
+      <div>
+        <span class="sec-label reveal">Our Mission</span>
+        <h2 class="sec-h reveal d1">Empowering Future<br>Generations</h2>
+        <p class="sec-p reveal d2">In communities where high-speed internet is a luxury and computer labs are a dream, Envision steps in. We partner with schools, governments, and local leaders to build lasting digital ecosystems — not one-time donations, but generational change.</p>
+        <div class="about-stats reveal d3">
+          <div><div class="stat-num">0</div><div class="stat-lbl">Schools Reached</div></div>
+          <div><div class="stat-num">0</div><div class="stat-lbl">Students Served</div></div>
+          <div><div class="stat-num">0</div><div class="stat-lbl">Active Labs</div></div>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <div class="photo-wrap" id="photoWrap">
+          <!-- skeleton shown while loading -->
+          <div class="skeleton-layer skel"></div>
+          <canvas id="photoCanvas" class="when-ready"></canvas>
+          <div class="photo-badge when-ready"><span class="pulse"></span>Live · Oaxaca Lab</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="ecosystem" id="ecosystem">
+  <div class="inner">
+    <span class="sec-label reveal">What We Build</span>
+    <h2 class="sec-h reveal d1">An Ecosystem of Support</h2>
+    <p class="eco-sub reveal d2">Six pillars working together to create lasting digital change in every community we touch.</p>
+    <div class="cards-grid" id="cardsGrid">
+      <!-- real cards (hidden while loading) -->
+      <div class="card reveal d1"><div class="card-num">01</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><div class="card-title">Building Labs</div><div class="card-desc">We design, build, and fully equip computer labs in rural schools — transforming empty rooms into hubs of possibility.</div></div>
+      <div class="card reveal d2"><div class="card-num">02</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg><div class="card-title">Internet Access</div><div class="card-desc">From satellite links to fiber partnerships, we install broadband so students are never disconnected from the world.</div></div>
+      <div class="card reveal d3"><div class="card-num">03</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg><div class="card-title">Donated Computers</div><div class="card-desc">We refurbish and redistribute thousands of laptops each year, ensuring every student has a working device.</div></div>
+      <div class="card reveal d4"><div class="card-num">04</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><div class="card-title">Teacher Training</div><div class="card-desc">Educators receive hands-on professional development in digital tools, AI applications, and modern pedagogy.</div></div>
+      <div class="card reveal d5"><div class="card-num">05</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><div class="card-title">Digital Literacy</div><div class="card-desc">Our curriculum teaches students to navigate, create, and stay safe online — core 21st-century skills.</div></div>
+      <div class="card reveal d6"><div class="card-num">06</div><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><div class="card-title">AI Education</div><div class="card-desc">From prompt engineering to responsible AI use, we make artificial intelligence accessible for every student.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="inner">
+    <span class="sec-label reveal">How It Works</span>
+    <h2 class="sec-h reveal d1">How We Create Impact</h2>
+    <div class="feat-grid">
+      <div class="feat reveal d1"><div class="feat-step">STEP 01</div><svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><div class="feat-t">Strategic Partnerships</div><div class="feat-d">We align with school districts, governments, and corporations to co-fund initiatives that outlast any single grant cycle.</div></div>
+      <div class="feat reveal d2"><div class="feat-step">STEP 02</div><svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg><div class="feat-t">Scalable Infrastructure</div><div class="feat-d">Every system is modular and scalable — designed to grow as communities grow, so no investment is left behind.</div></div>
+      <div class="feat reveal d3"><div class="feat-step">STEP 03</div><svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><div class="feat-t">Community Empowerment</div><div class="feat-d">We train local champions — teachers, librarians, parents — to sustain our work long after our team moves on.</div></div>
+      <div class="feat reveal d4"><div class="feat-step">STEP 04</div><svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="feat-t">Sustainable Ecosystems</div><div class="feat-d">Our data-driven approach ensures every dollar creates measurable, compounding impact over time.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section class="curriculum" id="curriculum">
+  <div class="inner">
+    <span class="sec-label reveal">Learning Paths</span>
+    <h2 class="sec-h reveal d1">Courses & AI Education</h2>
+    <p class="curr-sub reveal d2">Our curriculum meets students where they are and takes them further than they imagined possible.</p>
+    <div class="curr-grid">
+      <div class="curr-card reveal d1"><div class="curr-num">01</div><svg class="curr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><div class="curr-t">Digital Literacy</div><div class="curr-d">From typing to cloud storage, email to online safety — foundational skills every student needs.</div><div class="curr-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Self-paced · 8 Weeks</div></div>
+      <div class="curr-card reveal d2"><div class="curr-num">02</div><svg class="curr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><div class="curr-t">AI Education</div><div class="curr-d">Students explore how AI works, how to use it responsibly, and how it will shape their world.</div><div class="curr-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Guided · 6 Weeks</div></div>
+      <div class="curr-card reveal d3"><div class="curr-num">03</div><svg class="curr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><div class="curr-t">Zoom Mentorship</div><div class="curr-d">Live one-on-one sessions with professionals in tech, medicine, law, and entrepreneurship.</div><div class="curr-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Live · Weekly Sessions</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GET INVOLVED -->
+<section class="involve" id="involve">
+  <div class="inner">
+    <span class="sec-label reveal">Take Action</span>
+    <h2 class="sec-h reveal d1">Get Involved</h2>
+    <p class="involve-sub reveal d2">Every contribution moves us closer to universal digital access for every child in the world.</p>
+    <div class="inv-grid">
+      <div class="inv-card reveal d1"><div class="inv-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="inv-t">Donate</div><div class="inv-d">$50 connects a child to the internet for a full semester. $500 equips an entire classroom. Every dollar creates compounding impact.</div><a href="#" class="btn btn-p">Make a Contribution <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+      <div class="inv-card reveal d2"><div class="inv-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="inv-t">Volunteer &amp; Mentor</div><div class="inv-d">Spend one hour a week in a virtual session with a student who needs exactly what you have — real-world experience and belief.</div><a href="#" class="btn btn-o">Apply to Mentor <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+      <div class="inv-card reveal d3"><div class="inv-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div class="inv-t">Partner</div><div class="inv-d">Companies that partner with Envision help fund large-scale installations while connecting their brand to a mission that genuinely changes lives.</div><a href="#" class="btn btn-o">Explore Partnerships <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-top">
+    <div>
+      <div class="f-logo">Envision</div>
+      <p class="f-mission">Connecting rural kids to the digital world through technology education, computer labs, internet access, AI literacy, and mentorship. Every child deserves a future without limits.</p>
+      <div class="socials">
+        <a href="#" class="soc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
+        <a href="#" class="soc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="#" class="soc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="f-col-title">Quick Links</div>
+      <ul class="f-links">
+        <li><a href="#about">Our Mission</a></li>
+        <li><a href="#ecosystem">Our Impact</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#curriculum">Curriculum</a></li>
+        <li><a href="#involve">Get Involved</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-col-title">Stay Connected</div>
+      <p style="font-size:.86rem;color:var(--white-m);font-weight:300;line-height:1.8;margin-bottom:20px">Get impact stories, new lab openings, and opportunities to help — delivered monthly.</p>
+      <div class="nl-form">
+        <input class="nl-input" type="email" placeholder="Your email address">
+        <button class="nl-btn">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bot">
+    <span class="copy">© 2025 Envision. All rights reserved. 501(c)(3) Nonprofit.</span>
+    <div class="f-meta">
+      <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Annual Report</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ════ LOADING ORCHESTRATION ════ */
+(function(){
+  const bar=document.getElementById('loadbar');
+  // animate the progress bar
+  requestAnimationFrame(()=>{bar.style.width='40%';});
+  setTimeout(()=>bar.style.width='75%',300);
+
+  function finish(){
+    bar.style.width='100%';
+    setTimeout(()=>{bar.style.opacity='0';},250);
+    document.body.classList.remove('loading');
+    initCanvases();           // draw canvases only once real content is visible
+    startCounters();
+  }
+  // simulate asset readiness (fonts/images). Min 700ms so skeleton is visible, capped on load.
+  let ready=false;
+  window.addEventListener('load',()=>{ready=true;});
+  const minDelay=new Promise(r=>setTimeout(r,800));
+  const loaded=new Promise(r=>{ if(document.readyState==='complete'){r();} else window.addEventListener('load',r); });
+  Promise.all([minDelay,loaded]).then(finish);
+})();
+
+/* ════ STAT COUNTERS ════ */
+function startCounters(){
+  const els=document.querySelectorAll('.stat-num[data-count]');
+  const run=el=>{
+    const target=+el.dataset.count, suffix=el.dataset.suffix||'';
+    const dur=1400, t0=performance.now();
+    function step(now){
+      const p=Math.min(1,(now-t0)/dur);
+      const eased=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*eased)+suffix;
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  };
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target);}});},{threshold:.6});
+  els.forEach(el=>io.observe(el));
+}
+
+/* ════ CANVAS INIT (called after load) ════ */
+function initCanvases(){
+  drawClassroom();
+  startGlobe();
+}
+
+/* ── CLASSROOM CANVAS ── */
+function drawClassroom(){
+  const c=document.getElementById('photoCanvas');
+  if(!c)return;
+  const wrap=document.getElementById('photoWrap');
+  const W=wrap.offsetWidth||520, H=wrap.offsetHeight||500;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  c.width=Math.round(W*dpr); c.height=Math.round(H*dpr);
+  c.style.width=W+'px'; c.style.height=H+'px';
+  const x=c.getContext('2d'); x.scale(dpr,dpr);
+  let wg=x.createLinearGradient(0,0,0,H*.62);
+  wg.addColorStop(0,'#C8B89A');wg.addColorStop(.5,'#BFAD92');wg.addColorStop(1,'#B0A080');
+  x.fillStyle=wg;x.fillRect(0,0,W,H);
+  let fg=x.createLinearGradient(0,H*.58,0,H);
+  fg.addColorStop(0,'#7A6040');fg.addColorStop(1,'#5C4830');
+  x.fillStyle=fg;x.fillRect(0,H*.58,W,H*.42);
+  x.strokeStyle='rgba(0,0,0,.1)';x.lineWidth=.8;
+  for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,H*.59+i*(H*.41/8));x.lineTo(W,H*.59+i*(H*.41/8));x.stroke()}
+  x.fillStyle='rgba(140,120,90,.12)';
+  [[W*.1,H*.15,38,22],[W*.62,H*.08,28,16],[W*.38,H*.25,22,14],[W*.8,H*.35,32,18]].forEach(([cx,cy,rw,rh])=>{x.beginPath();x.ellipse(cx,cy,rw,rh,.2,0,Math.PI*2);x.fill();});
+  x.strokeStyle='rgba(90,70,50,.13)';x.lineWidth=1.2;
+  [[W*.08,0,W*.14,H*.3],[W*.78,H*.05,W*.72,H*.4]].forEach(([x1,y1,x2,y2])=>{x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();});
+  const wX=W*.68,wY=H*.06,wW=W*.26,wH=H*.36;
+  let sg=x.createLinearGradient(wX,wY,wX,wY+wH);
+  sg.addColorStop(0,'#FFEE99');sg.addColorStop(.5,'#FFD966');sg.addColorStop(1,'#FFC733');
+  x.fillStyle=sg;x.fillRect(wX,wY,wW,wH);
+  x.strokeStyle='#7A6030';x.lineWidth=5;x.strokeRect(wX,wY,wW,wH);
+  x.beginPath();x.moveTo(wX+wW/2,wY);x.lineTo(wX+wW/2,wY+wH);x.stroke();
+  x.beginPath();x.moveTo(wX,wY+wH/2);x.lineTo(wX+wW,wY+wH/2);x.stroke();
+  x.save();x.globalAlpha=.08;x.fillStyle='#FFD050';
+  x.beginPath();x.moveTo(wX,wY+wH);x.lineTo(wX-W*.15,H);x.lineTo(wX+wW+W*.08,H);x.lineTo(wX+wW,wY+wH);x.closePath();x.fill();x.restore();
+  let glg=x.createRadialGradient(wX+wW*.5,H*.7,0,wX+wW*.5,H*.7,W*.35);
+  glg.addColorStop(0,'rgba(255,215,80,.18)');glg.addColorStop(1,'rgba(255,215,80,0)');
+  x.fillStyle=glg;x.fillRect(0,H*.56,W,H*.44);
+  const bX=W*.03,bY=H*.06,bW=W*.42,bH=H*.36;
+  x.fillStyle='#2A4035';x.fillRect(bX,bY,bW,bH);
+  x.strokeStyle='#7A6030';x.lineWidth=5;x.strokeRect(bX,bY,bW,bH);
+  x.fillStyle='rgba(255,255,255,.04)';x.beginPath();x.ellipse(bX+bW*.3,bY+bH*.25,bW*.22,bH*.12,-.2,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,255,255,.6)';x.font='bold 12px monospace';x.fillText('Bienvenidos al Futuro Digital',bX+10,bY+30);
+  x.fillStyle='rgba(255,255,255,.38)';x.font='10px monospace';
+  ['01  Alfabetizacion Digital','02  Educacion en IA','03  Seguridad en Linea'].forEach((t,i)=>{x.fillText(t,bX+10,bY+58+i*22);});
+  function desk(dx,dy,dw,dh){
+    x.fillStyle='#7A5520';x.beginPath();x.moveTo(dx,dy);x.lineTo(dx+dw,dy);x.lineTo(dx+dw+10,dy+dh*.3);x.lineTo(dx+10,dy+dh*.3);x.closePath();x.fill();
+    x.fillStyle='rgba(0,0,0,.2)';x.fillRect(dx,dy+dh*.3,dw,dh*.55);
+    x.fillStyle='rgba(0,0,0,.18)';x.fillRect(dx+4,dy+dh*.8,6,dh*.2);x.fillRect(dx+dw-8,dy+dh*.8,6,dh*.2);
+    const lx=dx+dw*.15,ly=dy-dh*.58,lw=dw*.6,lh=dh*.4;
+    x.fillStyle='#2A2A2A';x.fillRect(lx,ly,lw,lh);
+    let scg=x.createLinearGradient(lx+2,ly+2,lx+lw-2,ly+lh-6);scg.addColorStop(0,'#4A90D9');scg.addColorStop(1,'#2C5F9A');
+    x.fillStyle=scg;x.fillRect(lx+2,ly+2,lw-4,lh-8);
+    x.fillStyle='rgba(255,255,255,.3)';x.fillRect(lx+4,ly+4,lw*.5,2);
+    x.fillStyle='rgba(255,255,255,.15)';x.fillRect(lx+4,ly+9,lw*.35,2);x.fillRect(lx+4,ly+14,lw*.42,2);
+    x.fillStyle='#444';x.fillRect(lx-3,ly+lh,lw+6,4);x.fillStyle='#555';x.fillRect(lx-5,ly+lh+4,lw+10,7);
+    x.fillStyle='rgba(255,255,255,.08)';x.fillRect(lx,ly+lh+5,lw*.6,3);
+  }
+  desk(W*.02,H*.53,W*.2,H*.17);desk(W*.26,H*.52,W*.2,H*.17);desk(W*.5,H*.5,W*.2,H*.17);
+  function kid(kx,ky,skin,hair,shirt,dir){
+    const fl=dir==='L'?-1:1;x.save();x.translate(kx,ky);
+    x.fillStyle=shirt;if(x.roundRect){x.beginPath();x.roundRect(-11*fl,-28,20*fl,26,4);x.fill();}else{x.fillRect(-11*fl,-28,20*fl,26);}
+    x.fillStyle=skin;x.fillRect(-14*fl,-16,5*fl,14);x.fillRect(8*fl,-18,5*fl,14);
+    x.fillStyle=skin;x.beginPath();x.ellipse(0,-36,10,11,.08*fl,0,Math.PI*2);x.fill();
+    x.fillStyle=hair;x.beginPath();x.ellipse(0,-41,10,7,0,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(0,-36,10,5,0,Math.PI,Math.PI*2);x.fill();
+    x.fillStyle=skin;x.beginPath();x.ellipse(9*fl,-36,3,4,0,0,Math.PI*2);x.fill();x.restore();
+  }
+  kid(W*.12,H*.55,'#A06840','#1A0A02','#D4351C','R');
+  kid(W*.36,H*.54,'#8B5528','#120803','#2965B0','R');
+  kid(W*.61,H*.51,'#9B6030','#1E0C04','#28A044','L');
+  x.fillStyle='rgba(255,220,100,.7)';
+  for(let i=0;i<50;i++){const px=wX+(Math.random()-.5)*wW*2.5+wW*.5,py=H*.15+Math.random()*H*.55;if(px>wX-30&&px<wX+wW+50){x.beginPath();x.arc(px,py,Math.random()*.8+.2,0,Math.PI*2);x.fill();}}
+  let vig=x.createRadialGradient(W/2,H/2,W*.18,W/2,H/2,W*.82);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.48)');
+  x.fillStyle=vig;x.fillRect(0,0,W,H);
+}
+
+/* ── GLOBE ── */
+function startGlobe(){
+  const canvas=document.getElementById('globe');
+  const ctx=canvas.getContext('2d');
+  let W,rotY=0,rotX=.22,tRX=.22,tRY=0,radius,autoSpin=0;
+  const nodes=[],conns=[];
+  function resize(){
+    const hero=document.getElementById('hero');
+    const sz=Math.min(hero.offsetWidth*.94,hero.offsetHeight*.94,880);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.style.width=sz+'px';canvas.style.height=sz+'px';
+    canvas.width=Math.round(sz*dpr);canvas.height=Math.round(sz*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);W=sz;radius=sz*.35;
+  }
+  function init(){
+    const N=190,g=(1+Math.sqrt(5))/2;
+    for(let i=0;i<N;i++){const t=Math.acos(1-2*(i+.5)/N),p=2*Math.PI*i/g;nodes.push({x:Math.sin(t)*Math.cos(p),y:Math.sin(t)*Math.sin(p),z:Math.cos(t),ph:Math.random()*Math.PI*2,sp:.004+Math.random()*.012});}
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=nodes[i],b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);if(d<.43)conns.push([i,j,d]);}
+  }
+  function proj(px,py,pz){
+    const ry2=rotY+autoSpin;const cy=Math.cos(ry2),sy=Math.sin(ry2);
+    let rx=px*cy-pz*sy,rz=px*sy+pz*cy;const cx=Math.cos(rotX),sx=Math.sin(rotX);
+    let ryy=py*cx-rz*sx;rz=py*sx+rz*cx;const P=4.2,s=P/(P+rz+1);
+    return{px:rx*radius*s,py:ryy*radius*s,z:rz,vis:(rz+1)/2,depth:s};
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,W);autoSpin+=.0016;rotY+=(tRY-rotY)*.06;rotX+=(tRX-rotX)*.06;
+    const pr=nodes.map(n=>{n.ph+=n.sp;return{...proj(n.x,n.y,n.z),pv:n.ph}});
+    for(const[i,j,d] of conns){const a=pr[i],b=pr[j],v=Math.min(a.vis,b.vis);if(v<.05)continue;const alpha=(1-d/.43)*v*v*.32;ctx.beginPath();ctx.moveTo(W/2+a.px,W/2+a.py);ctx.lineTo(W/2+b.px,W/2+b.py);ctx.strokeStyle=`rgba(111,168,255,${alpha.toFixed(3)})`;ctx.lineWidth=.6*a.depth+.3;ctx.stroke();}
+    pr.slice().sort((a,b)=>a.z-b.z).forEach(p=>{if(p.vis<.06)return;const pulse=.72+.34*Math.sin(p.pv*1.2);const size=(.8+p.vis*3.6)*pulse*p.depth;const alpha=Math.min(1,p.vis*1.08);const cx2=W/2+p.px,cy2=W/2+p.py;const gr=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,size*6);gr.addColorStop(0,`rgba(111,168,255,${(alpha*.24).toFixed(3)})`);gr.addColorStop(1,'rgba(111,168,255,0)');ctx.beginPath();ctx.arc(cx2,cy2,size*6,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();ctx.beginPath();ctx.arc(cx2,cy2,size,0,Math.PI*2);ctx.fillStyle=`rgba(111,168,255,${alpha.toFixed(3)})`;ctx.fill();});
+    ctx.save();ctx.translate(W/2,W/2);ctx.strokeStyle='rgba(111,168,255,.08)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,0,radius,radius*Math.abs(Math.sin(rotX))*.78,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    requestAnimationFrame(draw);
+  }
+  resize();init();draw();
+  document.addEventListener('mousemove',e=>{const hero=document.getElementById('hero');const r=hero.getBoundingClientRect();tRY=(e.clientX-r.left)/r.width*.9-.45;tRX=.22+((e.clientY-r.top)/r.height-.5)*.55;});
+  window.addEventListener('resize',resize);
+}
+
+/* ════ HERO 3D PARALLAX ════ */
+(()=>{
+  const hero=document.getElementById('hero'),content=document.getElementById('heroContent');
+  let tx=0,ty=0,cx=0,cy=0,raf=null;
+  function loop(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;content.style.transform=`rotateX(${(-cy*5).toFixed(2)}deg) rotateY(${(cx*5).toFixed(2)}deg) translateZ(40px)`;raf=requestAnimationFrame(loop);}
+  hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;if(!raf)loop();});
+  hero.addEventListener('mouseleave',()=>{tx=0;ty=0;});
+})();
+
+/* ════ 3D CARD TILT ════ */
+(()=>{
+  document.querySelectorAll('.card,.curr-card,.inv-card,.feat').forEach(card=>{
+    let tX=0,tY=0,cX=0,cY=0,raf=null,active=false;const MAX=13;
+    function animate(){cX+=(tX-cX)*.1;cY+=(tY-cY)*.1;const rY=cX*MAX,rX=-cY*MAX;card.style.transform=`perspective(1000px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) translateZ(22px) scale(1.02)`;card.style.boxShadow=`${(-rY*2.4).toFixed(0)}px ${(-rX*2.4).toFixed(0)}px 56px rgba(0,0,0,.4)`;if(active||Math.abs(tX-cX)>.001||Math.abs(tY-cY)>.001){raf=requestAnimationFrame(animate);}else{card.style.transform='';card.style.boxShadow='';raf=null;}}
+    function move(e){const r=card.getBoundingClientRect();const X=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;const Y=(e.touches&&e.touches[0])?e.touches[0].clientY:e.clientY;tX=Math.max(-.9,Math.min(.9,(X-r.left)/r.width-.5));tY=Math.max(-.9,Math.min(.9,(Y-r.top)/r.height-.5));active=true;if(!raf)animate();}
+    function leave(){active=false;tX=0;tY=0;if(!raf)animate();}
+    card.addEventListener('mousemove',move);card.addEventListener('touchmove',move,{passive:true});card.addEventListener('mouseleave',leave);card.addEventListener('touchend',leave);
+  });
+})();
+
+/* ════ SCROLL PARALLAX ════ */
+(()=>{
+  let lastY=window.scrollY,raf=null;
+  function onScroll(){lastY=window.scrollY;if(!raf)raf=requestAnimationFrame(handle);}
+  function handle(){const sy=lastY;const globe=document.getElementById('globe');if(globe)globe.style.transform=`translate(-50%,calc(-50% + ${(sy*.28).toFixed(2)}px)) scale(${(1+sy*.0004).toFixed(6)})`;const nav=document.getElementById('nav');if(nav)nav.classList.toggle('scrolled',sy>60);const pw=document.getElementById('photoWrap');if(pw){const r=pw.getBoundingClientRect();const center=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;pw.style.transform=`perspective(1400px) rotateY(-7deg) rotateX(${(3-center*8).toFixed(2)}deg) translateY(${(center*-26).toFixed(1)}px)`;}raf=null;}
+  window.addEventListener('scroll',onScroll,{passive:true});
+})();
+
+/* ════ SCROLL REVEAL ════ */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ════ NAV + MOBILE ════ */
+document.getElementById('ham').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open')}
+
+/* ════ COMING SOON ════ */
+document.querySelectorAll('.nav-btn,.btn,.nl-btn,.soc').forEach(el=>{el.addEventListener('click',e=>{e.preventDefault();alert('Coming Soon!');});});
+</script>
+</body>
+</html>
